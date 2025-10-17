@@ -37,7 +37,7 @@ A modern, responsive document viewer that supports PDF, images, Word, and Excel 
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/dmviewer.git
+git clone https://github.com/Bilecen/dmviewer.git
 cd dmviewer
 
 # Install dependencies
@@ -218,10 +218,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 If you have any questions or need help, please:
 
-1. Check the [Issues](https://github.com/yourusername/dmviewer/issues) page
+1. Check the [Issues](https://github.com/Bilecen/dmviewer/issues) page
 2. Create a new issue with detailed description
-3. Contact us at [your-email@example.com]
+3. Contact us at [me@muhammettahabilecen.com]
 
 ---
 
-**Made with ❤️ by [Your Name]**
+**Made with ❤️ by Muhammet Taha Bilecen **
