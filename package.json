@@ -1,0 +1,35 @@
+{
+  "name": "dmviewer",
+  "version": "1.0.0",
+  "description": "Multi-format document viewer library with Vue.js and jQuery",
+  "main": "dist/dmviewer.js",
+  "scripts": {
+    "build": "webpack --mode production",
+    "dev": "webpack --mode development --watch",
+    "serve": "webpack serve --mode development"
+  },
+  "keywords": ["vue", "jquery", "document", "viewer", "pdf", "image", "word", "excel"],
+  "author": "DMViewer",
+  "license": "MIT",
+  "dependencies": {
+    "vue": "^2.6.14",
+    "jquery": "^3.6.0",
+    "pdfjs-dist": "^2.16.105",
+    "mammoth": "^1.4.21",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "webpack": "^5.74.0",
+    "webpack-cli": "^4.10.0",
+    "webpack-dev-server": "^4.11.1",
+    "vue-loader": "^15.9.8",
+    "vue-template-compiler": "^2.6.14",
+    "css-loader": "^6.7.1",
+    "style-loader": "^3.3.1",
+    "file-loader": "^6.2.0",
+    "html-webpack-plugin": "^5.5.0",
+    "@babel/core": "^7.20.0",
+    "@babel/preset-env": "^7.20.0",
+    "babel-loader": "^9.1.0"
+  }
+}

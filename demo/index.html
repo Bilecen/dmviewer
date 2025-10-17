@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMViewer Demo - Multi-Format Document Viewer</title>
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .demo-section {
+            padding: 30px;
+        }
+        
+        .file-upload {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .file-upload:hover {
+            border-color: #007bff;
+            background: #e3f2fd;
+        }
+        
+        .file-upload.dragover {
+            border-color: #007bff;
+            background: #e3f2fd;
+            transform: scale(1.02);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+        
+        .upload-btn:hover {
+            background: #0056b3;
+        }
+        
+        .sample-files {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .sample-file {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .sample-file:hover {
+            border-color: #007bff;
+            box-shadow: 0 4px 12px rgba(0,123,255,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .sample-file-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .sample-file-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .sample-file-desc {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .viewer-container {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+            min-height: 500px;
+        }
+        
+        .info-panel {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .info-panel h3 {
+            margin-top: 0;
+            color: #495057;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .feature-item {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .feature-item h4 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        
+        .status {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>DMViewer</h1>
+            <p>Vue.js ve jQuery ile Çoklu Format Doküman Görüntüleyici</p>
+        </div>
+        
+        <div class="demo-section">
+            <!-- File Upload Area -->
+            <div class="file-upload" id="fileUpload">
+                <div style="font-size: 3em; margin-bottom: 20px;">📁</div>
+                <h3>Dosya Yükle</h3>
+                <p>Dosyayı buraya sürükleyip bırakın veya seçmek için tıklayın</p>
+                <input type="file" id="fileInput" class="file-input" accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.xls,.xlsx">
+                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                    Dosya Seç
+                </button>
+            </div>
+            
+            <!-- Sample Files -->
+            <h3>Örnek Dosyalar</h3>
+            <div class="sample-files">
+                <div class="sample-file" onclick="loadSampleFile('pdf')">
+                    <div class="sample-file-icon">📄</div>
+                    <div class="sample-file-name">PDF Örneği</div>
+                    <div class="sample-file-desc">PDF dosyası görüntüleme</div>
+                </div>
+                <div class="sample-file" onclick="loadSampleFile('image')">
+                    <div class="sample-file-icon">🖼️</div>
+                    <div class="sample-file-name">Resim Örneği</div>
+                    <div class="sample-file-desc">JPEG, PNG görüntüleme</div>
+                </div>
+                <div class="sample-file" onclick="loadSampleFile('word')">
+                    <div class="sample-file-icon">📝</div>
+                    <div class="sample-file-name">Word Örneği</div>
+                    <div class="sample-file-desc">DOC, DOCX görüntüleme</div>
+                </div>
+                <div class="sample-file" onclick="loadSampleFile('excel')">
+                    <div class="sample-file-icon">📊</div>
+                    <div class="sample-file-name">Excel Örneği</div>
+                    <div class="sample-file-desc">XLS, XLSX görüntüleme</div>
+                </div>
+            </div>
+            
+            <!-- Viewer Container -->
+            <div class="viewer-container">
+                <div id="app">
+                    <dm-viewer 
+                        ref="viewer"
+                        :width="'100%'"
+                        :height="'500px'"
+                        :title="'Doküman Görüntüleyici'"
+                        @error="onViewerError"
+                    ></dm-viewer>
+                </div>
+            </div>
+            
+            <!-- Info Panel -->
+            <div class="info-panel">
+                <h3>Desteklenen Formatlar</h3>
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <h4>📄 PDF Dosyaları</h4>
+                        <p>Sayfa gezinme, yakınlaştırma, uzaklaştırma ve yazdırma özellikleri</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>🖼️ Resim Dosyaları</h4>
+                        <p>JPEG, PNG, GIF, BMP, WebP formatları için görüntüleme ve döndürme</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>📝 Word Dosyaları</h4>
+                        <p>DOC ve DOCX formatları için HTML dönüştürme ve yazdırma</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>📊 Excel Dosyaları</h4>
+                        <p>XLS ve XLSX formatları için tablo görüntüleme ve dışa aktarma</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let vueApp = null;
+        let viewerComponent = null;
+        
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, waiting for Vue...');
+            
+            // Wait for Vue to be available
+            const initVue = () => {
+                // Check if Vue is available globally or from window
+                const Vue = window.Vue || (window.DMViewer && window.DMViewer.Vue);
+                
+                if (Vue) {
+                    console.log('Vue is available, creating app...');
+                    
+                    // Create Vue app
+                    vueApp = new Vue({
+                        el: '#app',
+                        methods: {
+                            onViewerError(error) {
+                                console.error('Viewer Error:', error);
+                                showStatus(`Hata: ${error.message}`, 'error');
+                            }
+                        },
+                        mounted() {
+                            console.log('Vue app mounted');
+                            // Get the viewer component reference
+                            viewerComponent = this.$refs.viewer;
+                            console.log('Viewer component:', viewerComponent);
+                        }
+                    });
+                } else {
+                    console.log('Vue not ready, retrying...');
+                    setTimeout(initVue, 100);
+                }
+            };
+            
+            // Start trying after a short delay
+            setTimeout(initVue, 500);
+        });
+        
+        // File upload handling
+        const fileUpload = document.getElementById('fileUpload');
+        const fileInput = document.getElementById('fileInput');
+        
+        // Drag and drop events
+        fileUpload.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUpload.classList.add('dragover');
+        });
+        
+        fileUpload.addEventListener('dragleave', () => {
+            fileUpload.classList.remove('dragover');
+        });
+        
+        fileUpload.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUpload.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                loadFile(files[0]);
+            }
+        });
+        
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                loadFile(e.target.files[0]);
+            }
+        });
+        
+        // Load file function
+        function loadFile(file) {
+            console.log('Loading file:', file.name, file.type);
+            
+            if (viewerComponent) {
+                console.log('Calling loadFile method on viewer component');
+                // Use the public method instead of direct property access
+                viewerComponent.loadFile(file);
+                showStatus(`Dosya yüklendi: ${file.name}`, 'success');
+            } else {
+                console.error('Viewer component not found');
+                showStatus('Hata: Görüntüleyici bulunamadı', 'error');
+            }
+        }
+        
+        // Load sample files
+        function loadSampleFile(type) {
+            console.log('Loading sample file:', type);
+            
+            if (!viewerComponent) {
+                console.error('Viewer component not found for sample file');
+                showStatus('Hata: Görüntüleyici bulunamadı', 'error');
+                return;
+            }
+            
+            let sampleUrl = '';
+            let fileName = '';
+            
+            switch (type) {
+                case 'pdf':
+                    sampleUrl = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+                    fileName = 'sample.pdf';
+                    break;
+                case 'image':
+                    sampleUrl = 'https://picsum.photos/800/600';
+                    fileName = 'sample.jpg';
+                    break;
+                case 'word':
+                    // Create a simple text file as Word substitute
+                    const wordContent = `Microsoft Word Örnek Dosyası
+
+Bu bir örnek Word belgesidir.
+
+Başlık 1
+Bu bir başlık örneğidir.
+
+Paragraf
+Bu bir paragraf örneğidir. DMViewer kütüphanesi ile Word dosyalarını görüntüleyebilirsiniz.
+
+• Liste öğesi 1
+• Liste öğesi 2
+• Liste öğesi 3
+
+Tablo Örneği:
+| Sütun 1 | Sütun 2 | Sütun 3 |
+|---------|---------|---------|
+| Veri 1  | Veri 2  | Veri 3  |
+| Veri 4  | Veri 5  | Veri 6  |
+
+Sonuç
+Bu örnek dosya DMViewer'ın Word dosyalarını nasıl işlediğini göstermektedir.`;
+                    
+                    const blob = new Blob([wordContent], { type: 'text/plain' });
+                    const file = new File([blob], 'sample.txt', { type: 'text/plain' });
+                    loadFile(file);
+                    return;
+                case 'excel':
+                    // Create a simple CSV as Excel substitute
+                    const excelContent = `Ad,Soyad,Yaş,Şehir
+Ahmet,Yılmaz,25,İstanbul
+Mehmet,Demir,30,Ankara
+Ayşe,Kaya,28,İzmir
+Fatma,Çelik,35,Bursa
+Ali,Özkan,22,Antalya`;
+                    
+                    const excelBlob = new Blob([excelContent], { type: 'text/csv' });
+                    const excelFile = new File([excelBlob], 'sample.csv', { type: 'text/csv' });
+                    loadFile(excelFile);
+                    return;
+            }
+            
+            if (sampleUrl) {
+                console.log('Calling loadSrc method with:', sampleUrl);
+                // Use the public method instead of direct property access
+                viewerComponent.loadSrc(sampleUrl);
+                showStatus(`Örnek dosya yüklendi: ${fileName}`, 'success');
+            }
+        }
+        
+        // Status display
+        function showStatus(message, type) {
+            // Remove existing status
+            const existingStatus = document.querySelector('.status');
+            if (existingStatus) {
+                existingStatus.remove();
+            }
+            
+            // Create new status
+            const status = document.createElement('div');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            
+            // Insert after file upload
+            fileUpload.insertAdjacentElement('afterend', status);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (status.parentNode) {
+                    status.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMViewer - Düz HTML Örneği</title>
+    
+    <!-- Vue.js CDN -->
+    <script src="https://unpkg.com/vue@2.6.14/dist/vue.min.js"></script>
+    
+    <!-- DMViewer CSS (kendi sunucunuzda barındırın) -->
+    <link rel="stylesheet" href="../dist/dmviewer.css">
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .file-input-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .file-input-wrapper:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .sample-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .sample-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #667eea;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-weight: 500;
+        }
+        
+        .sample-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .viewer-container {
+            padding: 20px;
+        }
+        
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .info h3 {
+            margin-top: 0;
+            color: #0c5460;
+        }
+        
+        .info ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .info li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 DMViewer</h1>
+            <p>Çoklu Format Doküman Görüntüleyici - Düz HTML Örneği</p>
+        </div>
+        
+        <div class="controls">
+            <div class="info">
+                <h3>🚀 Nasıl Kullanılır?</h3>
+                <ul>
+                    <li><strong>Dosya Seç:</strong> Bilgisayarınızdan PDF, resim, Word veya Excel dosyası seçin</li>
+                    <li><strong>Örnek Dosyalar:</strong> Aşağıdaki butonlarla örnek dosyaları test edin</li>
+                    <li><strong>Kontroller:</strong> Yakınlaştırma, uzaklaştırma, sayfa değiştirme gibi özellikleri kullanın</li>
+                    <li><strong>Mobil:</strong> Mobil cihazlarda kontroller altta görünür</li>
+                </ul>
+            </div>
+            
+            <div class="file-input-group">
+                <div class="file-input-wrapper">
+                    <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" @change="loadFile">
+                    <label for="fileInput">📁 Dosya Seç</label>
+                </div>
+                
+                <div class="sample-buttons">
+                    <button class="sample-btn" @click="loadSamplePDF">📄 Örnek PDF</button>
+                    <button class="sample-btn" @click="loadSampleImage">🖼️ Örnek Resim</button>
+                    <button class="sample-btn" @click="loadSampleWord">📝 Örnek Word</button>
+                    <button class="sample-btn" @click="loadSampleExcel">📊 Örnek Excel</button>
+                </div>
+            </div>
+            
+            <div id="status" class="status" style="display: none;"></div>
+        </div>
+        
+        <div class="viewer-container">
+            <!-- DMViewer Component -->
+            <dm-viewer 
+                ref="viewer"
+                :width="'100%'"
+                :height="'600px'"
+                :title="'Doküman Görüntüleyici'"
+                :show-download="true"
+                :show-print="true"
+                :show-fullscreen="true"
+                @error="onViewerError"
+                @loaded="onViewerLoaded"
+            ></dm-viewer>
+        </div>
+    </div>
+
+    <!-- DMViewer JavaScript (kendi sunucunuzda barındırın) -->
+    <script src="../dist/dmviewer.js"></script>
+    
+    <script>
+        // Vue uygulamasını başlat
+        new Vue({
+            el: '.container',
+            methods: {
+                // Dosya yükleme
+                loadFile(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        console.log('Dosya seçildi:', file.name, file.type);
+                        this.$refs.viewer.loadFile(file);
+                        this.showStatus(`Dosya yüklendi: ${file.name}`, 'success');
+                    }
+                },
+                
+                // Örnek dosyaları yükle
+                loadSamplePDF() {
+                    const sampleUrl = 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf';
+                    this.$refs.viewer.loadSrc(sampleUrl);
+                    this.showStatus('Örnek PDF yüklendi', 'success');
+                },
+                
+                loadSampleImage() {
+                    const sampleUrl = 'https://picsum.photos/800/600';
+                    this.$refs.viewer.loadSrc(sampleUrl);
+                    this.showStatus('Örnek resim yüklendi', 'success');
+                },
+                
+                loadSampleWord() {
+                    // Word dosyası için örnek URL (gerçek projede kendi dosyanızı kullanın)
+                    const sampleUrl = 'https://file-examples.com/storage/fe68c1b8a0b8b8b8b8b8b8b/sample-doc-file.doc';
+                    this.$refs.viewer.loadSrc(sampleUrl);
+                    this.showStatus('Örnek Word dosyası yüklendi', 'success');
+                },
+                
+                loadSampleExcel() {
+                    // Excel dosyası için örnek URL (gerçek projede kendi dosyanızı kullanın)
+                    const sampleUrl = 'https://file-examples.com/storage/fe68c1b8a0b8b8b8b8b8b8b/sample-xls-file.xls';
+                    this.$refs.viewer.loadSrc(sampleUrl);
+                    this.showStatus('Örnek Excel dosyası yüklendi', 'success');
+                },
+                
+                // Viewer event handlers
+                onViewerError(error) {
+                    console.error('Viewer Error:', error);
+                    this.showStatus('Hata: ' + error.message, 'error');
+                },
+                
+                onViewerLoaded() {
+                    console.log('Doküman başarıyla yüklendi');
+                    this.showStatus('Doküman başarıyla yüklendi', 'success');
+                },
+                
+                // Status mesajı göster
+                showStatus(message, type) {
+                    const statusEl = document.getElementById('status');
+                    statusEl.textContent = message;
+                    statusEl.className = `status ${type}`;
+                    statusEl.style.display = 'block';
+                    
+                    // 3 saniye sonra gizle
+                    setTimeout(() => {
+                        statusEl.style.display = 'none';
+                    }, 3000);
+                }
+            },
+            
+            mounted() {
+                console.log('DMViewer HTML örneği yüklendi');
+                console.log('Vue version:', Vue.version);
+                console.log('DMViewer available:', typeof window.DMViewer !== 'undefined');
+            }
+        });
+    </script>
+</body>
+</html>
